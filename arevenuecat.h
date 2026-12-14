@@ -21,12 +21,34 @@
 
 // System includes
 
-class ARevenueCat {
+// Application includes
+#include <alogger.h>
+#include <arevenuecatconfig.h>
+
+// Namesapces
+namespace ARB {
+
+// Class definitions
+class ARevenueCat : public QObject {
+
+	Q_OBJECT
 
 	public:
 
-		ARevenueCat(void);
-		~ARevenueCat(void);
+		explicit ARevenueCat(QObject* parent = nullptr);
+		virtual ~ARevenueCat(void);
+
+		void mInit(QObject* inConfig);
+
+	signals:
+
+		void sgInitiated(void);
+
+	private:
+
+		ARevenueCatConfig* pConfig = nullptr;
 };
+
+} // namespace ARB
 
 #endif // AREVENUECAT_H

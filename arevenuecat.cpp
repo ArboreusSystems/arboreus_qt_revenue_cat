@@ -10,6 +10,9 @@
 // Class header
 #include "arevenuecat.h"
 
+// Namespace
+using namespace ARB;
+
 
 // -----------
 /*!
@@ -18,8 +21,9 @@
 	Doc.
 */
 
-ARevenueCat::ARevenueCat(void) {
+ARevenueCat::ARevenueCat(QObject* parent) : QObject(parent) {
 
+	_A_DEBUG << "ARevenueCat created";
 }
 
 
@@ -32,5 +36,23 @@ ARevenueCat::ARevenueCat(void) {
 
 ARevenueCat::~ARevenueCat(void) {
 
+	_A_DEBUG << "ARevenueCat deleted";
+}
+
+
+// -----------
+/*!
+	\fn
+
+	Doc.
+*/
+
+void ARevenueCat::mInit(QObject* inConfig) {
+
+	pConfig = qobject_cast<ARevenueCatConfig*>(inConfig);
+
+	_A_DEBUG << "ARevenueCat initiated";
+
+	emit this->sgInitiated();
 }
 

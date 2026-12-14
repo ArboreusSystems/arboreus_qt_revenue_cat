@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.16)
 ## ----------------------------------------
 ## Global settings
 
-set(A_NAME_TARGET ARevenuecat)
+set(A_NAME_TARGET ARevenueCat)
 set(A_PREFIX A_${A_NAME_TARGET})
 
 
@@ -26,6 +26,7 @@ option(A_OPTION_USING_PCH "${A_NAME_TARGET} using PCH support" ON)
 ## Library variables
 
 set(${A_PREFIX}_DIR_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+set(${A_PREFIX}_DIR_PLATFORMS ${${A_PREFIX}_DIR_ROOT}/Platforms)
 
 set(${A_PREFIX}_SOURCES)
 set(${A_PREFIX}_SOURCES_PRECOMPILED_HEADERS_PUBLIC)
@@ -48,7 +49,9 @@ set(${A_PREFIX}_SOURCES_PRECOMPILED_HEADERS_PUBLIC
 
 set(${A_PREFIX}_SOURCES_HEADERS
 	${${A_PREFIX}_SOURCES_HEADERS}
+	arevenuecatdatamodels.h
 	arevenuecat.h
+	arevenuecatconfig.h
 )
 
 set(${A_PREFIX}_SOURCES_CPP
@@ -63,6 +66,7 @@ set(${A_PREFIX}_SOURCES
 	${${A_PREFIX}_SOURCES_HEADERS}
 	${${A_PREFIX}_SOURCES_CPP}
 	${${A_PREFIX}_SOURCES_RESOURCES}
+
 )
 
 set(${A_PREFIX}_INCLUDE_DIR_PUBLIC
@@ -74,15 +78,15 @@ set(${A_PREFIX}_INCLUDE_DIR_PUBLIC
 ## ----------------------------------------
 ## Qt settings
 
+find_package(Qt6 REQUIRED COMPONENTS Core)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core)
-
-add_library(${A_NAME_TARGET} STATIC ${${A_PREFIX}_SOURCES})
+qt_standard_project_setup(REQUIRES 6.8)
+qt_add_library(${A_NAME_TARGET} STATIC ${${A_PREFIX}_SOURCES})
 
 target_link_libraries(${A_NAME_TARGET}
-	PRIVATE
-		Qt${QT_VERSION_MAJOR}::Core
+	PUBLIC
+		Qt6::Core
+		ALogger
 )
 
 target_compile_definitions(${A_NAME_TARGET}

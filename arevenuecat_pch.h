@@ -15,6 +15,7 @@
 #pragma once
 
 // System includes
+#include <QObject>
 
 // Application includes
 
