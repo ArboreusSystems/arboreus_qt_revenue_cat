@@ -17,6 +17,8 @@
 // System includes
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QEventLoop>
+#include <QtQml/qqmlextensionplugin.h>
 
 // Application includes
 

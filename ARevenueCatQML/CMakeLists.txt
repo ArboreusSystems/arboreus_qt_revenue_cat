@@ -74,15 +74,26 @@ set(${A_PREFIX}_INCLUDE_DIR_PUBLIC
 ## ----------------------------------------
 ## Qt settings
 
+find_package(Qt6 REQUIRED COMPONENTS Core Qml)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core)
+qt_standard_project_setup(REQUIRES 6.8)
+qt_add_library(${A_NAME_TARGET} STATIC ${${A_PREFIX}_SOURCES})
 
-add_library(${A_NAME_TARGET} STATIC ${${A_PREFIX}_SOURCES})
+# QML module ARevenueCatQML with singleton ARevenueCat (static plugin
+# ARevenueCatQMLplugin, imported by the application with
+# Q_IMPORT_QML_PLUGIN(ARevenueCatQMLPlugin))
+qt_add_qml_module(${A_NAME_TARGET}
+    URI ARevenueCatQML
+    VERSION 1.0
+    CLASS_NAME ARevenueCatQMLPlugin
+)
 
 target_link_libraries(${A_NAME_TARGET}
-    PRIVATE
-        Qt${QT_VERSION_MAJOR}::Core
+    PUBLIC
+        Qt6::Core
+        Qt6::Qml
+        ALogger
+        ARevenueCat
 )
 
 target_compile_definitions(${A_NAME_TARGET}

@@ -15,6 +15,16 @@
 #pragma once
 
 // System includes
+#include <QObject>
+#include <QString>
+#include <QStringList>
+#include <QVariant>
+#include <QVariantMap>
+#include <QVariantList>
+#include <QPointer>
+#include <QQmlEngine>
+#include <QJSEngine>
+#include <QtQml/qqmlregistration.h>
 
 // Application includes
 

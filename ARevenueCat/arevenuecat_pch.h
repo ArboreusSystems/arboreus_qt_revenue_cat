@@ -16,6 +16,27 @@
 
 // System includes
 #include <QObject>
+#include <QString>
+#include <QStringList>
+#include <QVariant>
+#include <QVariantMap>
+#include <QVariantList>
+#include <QList>
+#include <QPointer>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QMetaObject>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QJsonValue>
+
+// Android includes
+#if defined(Q_OS_ANDROID)
+#include <QCoreApplication>
+#include <QJniObject>
+#include <QJniEnvironment>
+#endif
 
 // Application includes
 

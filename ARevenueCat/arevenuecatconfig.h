@@ -33,6 +33,7 @@ class ARevenueCatConfig {
 	public:
 
 		virtual QString ARevenueCatConfig_ApplicationID(void) = 0;
+		virtual bool ARevenueCatConfig_Logging(void) = 0;
 };
 
 } // namespace ARB

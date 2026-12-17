@@ -8,6 +8,8 @@ set(A_NAME_TARGET target_${A_NAME})
 set(A_NAME_APPLICATION ${A_NAME})
 set(A_PREFIX A_${A_NAME_TARGET})
 set(${A_PREFIX}_DIR_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+set(${A_PREFIX}_VERSION 1.0.0)
+set(${A_PREFIX}_VERSION_CODE 6)
 
 set(${A_PREFIX}_BUILD_TYPE ${CMAKE_BUILD_TYPE})
 if(NOT ${A_PREFIX}_BUILD_TYPE STREQUAL "")
@@ -32,6 +34,7 @@ option(A_OPTION_USING_PCH "${A_NAME_TARGET} using PCH support" ON)
 ## Project variables
 
 set(${A_PREFIX}_DIR_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+set(${A_PREFIX}_DIR_PLATFORMS ${${A_PREFIX}_DIR_ROOT}/Platforms)
 
 set(${A_PREFIX}_SOURCES)
 set(${A_PREFIX}_SOURCES_PRECOMPILED_HEADERS_PUBLIC)
@@ -45,6 +48,8 @@ set(${A_PREFIX}_PROPERTIES)
 set(${A_PREFIX}_INCLUDE_DIR_PUBLIC)
 set(${A_PREFIX}_INCLUDE_DIR_PRIVATE)
 
+set(${A_PREFIX}_REVENUECAT_APPLICATION_ID "")
+
 
 ## ----------------------------------------
 ## Project sources
@@ -54,9 +59,15 @@ set(${A_PREFIX}_SOURCES_PRECOMPILED_HEADERS_PUBLIC
     main_pch.h
 )
 
+set(${A_PREFIX}_SOURCES_HEADERS
+    ${${A_PREFIX}_SOURCES_HEADERS}
+    aappconfig.h
+)
+
 set(${A_PREFIX}_SOURCES_CPP
     ${${A_PREFIX}_SOURCES_CPP}
     main.cpp
+    aappconfig.cpp
 )
 
 set(${A_PREFIX}_SOURCES_RESOURCES
@@ -90,17 +101,27 @@ endif()
 
 if(IOS)
 
-    # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
-    # If you are developing for iOS or macOS you should consider setting an
-    # explicit, fixed bundle identifier manually though.
+    set(${A_PREFIX}_REVENUECAT_APPLICATION_ID "${A_CONF_IOS_ID_APLICATION_REVENUECAT}")
+
+    set(${A_PREFIX}_PATH_STOREKIT_CONFIGURATION "${A_CONF_IOS_PATH_STOREKIT_CONFIGURATION}")
+    if(EXISTS "${${A_PREFIX}_PATH_STOREKIT_CONFIGURATION}")
+        message(STATUS "Added StoreKit configuration file: ${${A_PREFIX}_PATH_STOREKIT_CONFIGURATION}")
+    else()
+        message(FATAL_ERROR "StoreKit configuration file NOT found: ${${A_PREFIX}_PATH_STOREKIT_CONFIGURATION}")
+    endif()
 
     set(${A_PREFIX}_PROPERTIES
         ${${A_PREFIX}_PROPERTIES}
-        # MACOSX_BUNDLE_GUI_IDENTIFIER "ARevenueCatQMLDemo"
         # MACOSX_BUNDLE_INFO_PLIST "${${A_PREFIX}_IOS_INFO_PLIST}"
         MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
         MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
         MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_GUI_IDENTIFIER "${A_CONF_IOS_BUNDLE_GUI_IDENTIFIER}"
+    )
+
+    set(${A_PREFIX}_SOURCES
+        ${${A_PREFIX}_SOURCES}
+        ${${A_PREFIX}_PATH_STOREKIT_CONFIGURATION}
     )
 
 endif()
@@ -108,6 +129,34 @@ endif()
 if(ANDROID)
 
     set(QT_FORCE_CMP0156_TO_VALUE NEW)
+
+    set(${A_PREFIX}_REVENUECAT_APPLICATION_ID "${A_CONF_ANDROID_ID_APPLICATION_REVENUECAT}")
+
+    set(${A_PREFIX}_ANDROID_DIR ${${A_PREFIX}_DIR_PLATFORMS}/Android)
+    set(${A_PREFIX}_ANDROID_PACKAGE_NAME ${A_CONF_ANDROID_PACKAGE_NAME})
+
+    if(NOT ${A_PREFIX}_BUILD_TYPE STREQUAL "Debug")
+        set(QT_ANDROID_ABIS "arm64-v8a;armeabi-v7a" CACHE STRING "Target Android ABIs" FORCE)
+    endif()
+    message(STATUS "Defined Android package name: ${${A_PREFIX}_ANDROID_PACKAGE_NAME}")
+
+    fCreateSymlinksForTarget(
+        TARGET ARevenueCat
+        BASE_DIR A_ANDROID_PACKAGE_SOURCE_DIR
+        FILES A_ANDROID_PACKAGE_FILES
+        DESTINATION ${${A_PREFIX}_ANDROID_DIR}
+    )
+
+    set(${A_PREFIX}_PROPERTIES
+        ${${A_PREFIX}_PROPERTIES}
+        QT_ANDROID_PACKAGE_NAME "${${A_PREFIX}_ANDROID_PACKAGE_NAME}"
+        QT_ANDROID_VERSION_CODE ${${A_PREFIX}_VERSION_CODE}
+        QT_ANDROID_VERSION_NAME "${${A_PREFIX}_VERSION}"
+        QT_ANDROID_PACKAGE_SOURCE_DIR ${${A_PREFIX}_ANDROID_DIR}
+        QT_ANDROID_MIN_SDK_VERSION "30"
+        QT_ANDROID_API_VERSION "37"
+        QT_ANDROID_TARGET_SDK_VERSION "37"
+    )
 
 endif()
 
@@ -129,6 +178,14 @@ if(NOT ${A_PREFIX}_PROPERTIES_LENGTH EQUAL 0)
 endif()
 
 
+## ----------------------------------------
+## Application definitions
+
+target_compile_definitions(${A_NAME_APPLICATION}
+    PRIVATE
+        A_REVENUECAT_APPLICATION_ID="${${A_PREFIX}_REVENUECAT_APPLICATION_ID}"
+)
+
 
 ## ----------------------------------------
 ## Include directories settings
@@ -143,8 +200,47 @@ target_include_directories(${A_NAME_APPLICATION}
 ## Libraries settings
 
 target_link_libraries(${A_NAME_APPLICATION}
-    PRIVATE Qt6::Quick
+    PRIVATE
+        Qt6::Quick
+        ALogger
+        ARevenueCat
+        ARevenueCatQML
+        ARevenueCatQMLplugin
 )
+
+
+## ----------------------------------------
+## RevenueCat settings
+
+if(IOS)
+
+    get_target_property(${A_PREFIX}_DIR_CURRENT_REVENUECAT ARevenueCat A_REVENUECAT_FRAMEWORK_DIR)
+    get_target_property(${A_PREFIX}_PATH_CHOSEN_REVENUECAT ARevenueCat A_REVENUECAT_FRAMEWORK_PATH)
+
+    target_sources(${A_NAME_APPLICATION}
+        PRIVATE
+            "${${A_PREFIX}_PATH_STOREKIT_CONFIGURATION}"
+    )
+
+    set_source_files_properties(${${A_PREFIX}_PATH_STOREKIT_CONFIGURATION}
+        PROPERTIES
+            MACOSX_PACKAGE_LOCATION Resources
+    )
+
+    set_target_properties(${A_NAME_APPLICATION}
+        PROPERTIES
+            # XCODE_GENERATE_SCHEME FALSE
+            XCODE_SCHEME_STOREKIT_CONFIGURATION "${${A_PREFIX}_PATH_STOREKIT_CONFIGURATION}"
+            XCODE_ATTRIBUTE_FRAMEWORK_SEARCH_PATHS "${${A_PREFIX}_DIR_CURRENT_REVENUECAT}"
+            XCODE_ATTRIBUTE_CLANG_ENABLE_MODULES "YES"
+            XCODE_EMBED_FRAMEWORKS "${${A_PREFIX}_PATH_CHOSEN_REVENUECAT}"
+            XCODE_EMBED_FRAMEWORKS_CODE_SIGN_ON_COPY ON
+            XCODE_ATTRIBUTE_SIGNING_ALLOWED TRUE
+    )
+
+    message(STATUS "Embedded RevenueCat.framework")
+
+endif()
 
 
 ## ----------------------------------------

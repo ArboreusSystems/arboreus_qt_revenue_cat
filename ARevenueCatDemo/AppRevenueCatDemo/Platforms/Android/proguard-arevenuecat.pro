@@ -1,0 +1,1 @@
+../../../ARevenueCat/Driver/Android/proguard-arevenuecat.pro
