@@ -98,9 +98,6 @@ endif()
 
 if(IOS)
 
-	enable_language(Swift)
-	set(CMAKE_Swift_LANGUAGE_VERSION 5.0)
-
 	set(${A_PREFIX}_IOS_SOURCES_HEADERS
 		Driver/IOS/arcdriverios.h
 		Driver/IOS/arcdriveriosnative.h
@@ -138,16 +135,14 @@ if(ANDROID)
 		Driver/Android/src/systems/arboreus/ARevenueNative/ARevenueBridge.java
 	)
 
-	set(${A_PREFIX}_ANDROID_SOURCES_OTHER
-		${${A_PREFIX}_ANDROID_DIR}/arevenuecat.gradle
-		${${A_PREFIX}_ANDROID_DIR}/proguard-arevenuecat.pro
-	)
+	set(${A_PREFIX}_ANDROID_MANIFEST ${${A_PREFIX}_ANDROID_DIR}/AndroidManifest.xml)
+	set(${A_PREFIX}_ANDROID_PROGUARD ${${A_PREFIX}_ANDROID_DIR}/proguard-arevenuecat.pro)
+	set(${A_PREFIX}_ANDROID_GRADLE ${${A_PREFIX}_ANDROID_DIR}/arevenuecat.gradle)
 
-	set(${A_PREFIX}_ANDROID_PACKAGE_FILES
-		src/systems/arboreus/ARevenueNative
-		libs/purchases-defaults-release.aar
-		arevenuecat.gradle
-		proguard-arevenuecat.pro
+	set(${A_PREFIX}_ANDROID_SOURCES_OTHER
+		${${A_PREFIX}_ANDROID_MANIFEST}
+		${${A_PREFIX}_ANDROID_PROGUARD}
+		${${A_PREFIX}_ANDROID_GRADLE}
 	)
 
 	set(${A_PREFIX}_SOURCES
@@ -214,19 +209,9 @@ if(IOS)
 			"-F${${A_PREFIX}_DIR_CURRENT_REVENUECAT}"
 	)
 
-	target_link_options(${A_NAME_TARGET}
-		INTERFACE
-			"-F${${A_PREFIX}_DIR_CURRENT_REVENUECAT}"
-			"-L$(SDKROOT)/usr/lib/swift"
-			"-L$(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME)"
-			"-Wl,-rpath,/usr/lib/swift"
-			"-Wl,-rpath,@executable_path/Frameworks"
-	)
-
 	set_target_properties(${A_NAME_TARGET}
 		PROPERTIES
 			XCODE_ATTRIBUTE_FRAMEWORK_SEARCH_PATHS "${${A_PREFIX}_DIR_CURRENT_REVENUECAT}"
-			XCODE_ATTRIBUTE_SWIFT_VERSION "5.0"
 			A_REVENUECAT_FRAMEWORK_DIR "${${A_PREFIX}_DIR_CURRENT_REVENUECAT}"
 			A_REVENUECAT_FRAMEWORK_PATH "${${A_PREFIX}_PATH_CHOSEN_REVENUECAT}"
 	)
@@ -242,25 +227,10 @@ if(IOS)
 			"-framework CFNetwork"
 	)
 
-	add_library(${A_NAME_TARGET}Swift STATIC ${${A_PREFIX}_IOS_SOURCES_SWIFT})
-
-	target_compile_options(${A_NAME_TARGET}Swift
-		PRIVATE
-			"-F${${A_PREFIX}_DIR_CURRENT_REVENUECAT}"
-	)
-
-	set_target_properties(${A_NAME_TARGET}Swift
-		PROPERTIES
-			AUTOMOC OFF
-			AUTOUIC OFF
-			AUTORCC OFF
-			XCODE_ATTRIBUTE_FRAMEWORK_SEARCH_PATHS "${${A_PREFIX}_DIR_CURRENT_REVENUECAT}"
-			XCODE_ATTRIBUTE_SWIFT_VERSION "5.0"
-	)
-
-	target_link_libraries(${A_NAME_TARGET}
-		PUBLIC
-			${A_NAME_TARGET}Swift
+	fAddSwiftLibrary(
+		TARGET ${A_NAME_TARGET}
+		SOURCES ${${A_PREFIX}_IOS_SOURCES_SWIFT}
+		FRAMEWORK_DIRS ${${A_PREFIX}_DIR_CURRENT_REVENUECAT}
 	)
 
 	message(STATUS "Configured RevenueCat.framework")
@@ -273,10 +243,14 @@ endif()
 
 if(ANDROID)
 
-	set_target_properties(${A_NAME_TARGET}
-		PROPERTIES
-			A_ANDROID_PACKAGE_SOURCE_DIR "${${A_PREFIX}_ANDROID_DIR}"
-			A_ANDROID_PACKAGE_FILES "${${A_PREFIX}_ANDROID_PACKAGE_FILES}"
+	fAddAndroidLibrary(
+		TARGET ${A_NAME_TARGET}
+		JAVA_DIR ${${A_PREFIX}_ANDROID_DIR}/src
+		LIBS_DIR ${${A_PREFIX}_ANDROID_DIR}/libs
+		LIBS_FILES purchases-defaults-release.aar
+		MANIFEST ${${A_PREFIX}_ANDROID_MANIFEST}
+		PROGUARD ${${A_PREFIX}_ANDROID_PROGUARD}
+		GRADLE ${${A_PREFIX}_ANDROID_GRADLE}
 	)
 
 endif()

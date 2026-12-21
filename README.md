@@ -37,6 +37,7 @@ ARevenueCat/                    Core library
             arcdriverandroid.h/.cpp     ARCDriverAndroid, C++ part (JNI)
             src/systems/arboreus/ARevenueNative/ARevenueBridge.java
             libs/purchases-defaults-release.aar     symlink to the RevenueCat .aar
+            AndroidManifest.xml         library manifest
             arevenuecat.gradle          Gradle dependencies
             proguard-arevenuecat.pro    ProGuard rules
 ARevenueCatQML/                 QML wrapper library, QML module ARevenueCatQML
@@ -60,7 +61,11 @@ Libraries are used through relative symlinks; nothing is copied into the applica
 
 The demo projects add `ACMake` (a CMake functions library) through the symlink `ACMake -> ../../arboreus_qt_modules_free/ACMake`. The `arboreus_qt_modules_free` repository must therefore sit next to this repository.
 
-The Android demo builds use its `fCreateSymlinksForTarget()` function.
+The core library adds its native parts to the application with two of its functions:
+- `fAddSwiftLibrary()` (`AApple.cmake`): the Swift part on iOS;
+- `fAddAndroidLibrary()` (`AAndroid.cmake`): the Android files.
+
+`AApple.cmake` requires `find_package(Qt6 ...)` in the top level `CMakeLists.txt`, before `add_subdirectory(ACMake)`.
 
 
 ## Global configuration: RevenueCat.conf.cmake
@@ -243,30 +248,30 @@ Methods (`Q_INVOKABLE`) have the same names as the core slots. Signals are the c
 
 The Swift part (`arcdriveriosnative.swift`) exposes C functions with `@_cdecl`, and `ARCDriverIOS` calls them. No Objective-C++ is involved.
 
-Swift is compiled in a separate static library, `ARevenueCatSwift`, which doesn't link Qt. Qt adds compile options that the Swift compiler doesn't accept. `ARevenueCat` links `ARevenueCatSwift`.
+`fAddSwiftLibrary()` compiles Swift in a separate static library, `ARevenueCatSwift`, which doesn't link Qt, and links it into `ARevenueCat`. It also adds the RevenueCat framework search path and the Swift runtime link options for the application.
 
-The core library sets the RevenueCat framework search path and the Swift runtime link options for the application. The application embeds `RevenueCat.framework` and adds the StoreKit configuration file.
+The application embeds `RevenueCat.framework` and adds the StoreKit configuration file.
 
 ### Android
 
 `ARevenueBridge.java` calls RevenueCat on the Android main thread. It sends results back to C++ through the native method `mNativeEvent`, which `ARCDriverAndroid` registers.
 
-The core library declares its Android files in two target properties:
-- `A_ANDROID_PACKAGE_SOURCE_DIR`: the library's `Driver/Android` directory;
-- `A_ANDROID_PACKAGE_FILES`: the paths, relative to that directory, of the Java sources, `.aar`, Gradle file and ProGuard file.
+The core library registers its Android files with `fAddAndroidLibrary()`. Every application that links `ARevenueCat`, directly or through `ARevenueCatQML`, gets them in its `QT_ANDROID_PACKAGE_SOURCE_DIR` as symlinks. The application's `CMakeLists.txt` calls nothing.
 
-The application links them into its Android package source directory with relative symlinks:
+| File in `Driver/Android` | In the application package |
+|---|---|
+| `src/.../ARevenueBridge.java` | `src/.../ARevenueBridge.java` |
+| `libs/purchases-defaults-release.aar` | `libs/purchases-defaults-release.aar` |
+| `AndroidManifest.xml`, `proguard-arevenuecat.pro` | `libs/arevenuecat.aar` |
+| `arevenuecat.gradle` | `aandroid/ARevenueCat/arevenuecat.gradle`, applied by the generated `aandroid.gradle` |
 
-```cmake
-fCreateSymlinksForTarget(
-    TARGET ARevenueCat
-    BASE_DIR A_ANDROID_PACKAGE_SOURCE_DIR
-    FILES A_ANDROID_PACKAGE_FILES
-    DESTINATION ${${A_PREFIX}_ANDROID_DIR}
-)
+The application's `build.gradle` needs one line at its end:
+
+```groovy
+apply from: 'aandroid.gradle'
 ```
 
-The application's `build.gradle` applies `arevenuecat.gradle` and uses `proguard-arevenuecat.pro`. Its `AndroidManifest.xml` has the `com.android.vending.BILLING` permission.
+The symlinks are listed in the package's `.gitignore`, which `AAndroid.cmake` keeps up to date. The application's `AndroidManifest.xml` has the `com.android.vending.BILLING` permission.
 
 ### macOS
 

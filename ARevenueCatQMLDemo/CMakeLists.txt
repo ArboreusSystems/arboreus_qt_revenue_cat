@@ -13,6 +13,8 @@ else()
     message(FATAL_ERROR "No global configuration file: " ${${A_PREFIX}_GLOBAL_CONF})
 endif()
 
+find_package(Qt6 REQUIRED COMPONENTS Core)
+
 add_subdirectory(ACMake)
 add_subdirectory(ALogger)
 add_subdirectory(ARevenueCat)

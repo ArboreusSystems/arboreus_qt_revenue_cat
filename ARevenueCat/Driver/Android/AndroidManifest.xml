@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	ARevenueCat library manifest, packed with proguard-arevenuecat.pro into
+	arevenuecat.aar by fAddAndroidLibrary (ACMake AAndroid.cmake).
+	package and uses-sdk are required by fAddAndroidLibrary.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	package="systems.arboreus.ARevenueNative">
+
+	<uses-sdk android:minSdkVersion="30" />
+
+</manifest>

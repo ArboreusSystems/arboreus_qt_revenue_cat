@@ -1,5 +1,6 @@
 // ARevenueCat Android dependencies.
-// Applied from the application's build.gradle with: apply from: 'arevenuecat.gradle'
+// Added to the application by fAddAndroidLibrary (ACMake AAndroid.cmake) through aandroid.gradle,
+// which the application's build.gradle applies with: apply from: 'aandroid.gradle'
 // The RevenueCat .aar itself is in libs/ and is picked up by the application's fileTree(dir: 'libs').
 
 dependencies {

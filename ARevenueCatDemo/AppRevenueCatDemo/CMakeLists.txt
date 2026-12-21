@@ -140,13 +140,6 @@ if(ANDROID)
     endif()
     message(STATUS "Defined Android package name: ${${A_PREFIX}_ANDROID_PACKAGE_NAME}")
 
-    fCreateSymlinksForTarget(
-        TARGET ARevenueCat
-        BASE_DIR A_ANDROID_PACKAGE_SOURCE_DIR
-        FILES A_ANDROID_PACKAGE_FILES
-        DESTINATION ${${A_PREFIX}_ANDROID_DIR}
-    )
-
     set(${A_PREFIX}_PROPERTIES
         ${${A_PREFIX}_PROPERTIES}
         QT_ANDROID_PACKAGE_NAME "${${A_PREFIX}_ANDROID_PACKAGE_NAME}"
