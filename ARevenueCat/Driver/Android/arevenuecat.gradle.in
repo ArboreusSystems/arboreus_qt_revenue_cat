@@ -1,0 +1,9 @@
+// ARevenueCat Android dependencies.
+// Template: CMake (ARevenueCat/CMakeLists.txt) writes the dependencies of the
+// RevenueCat SDK from libs/RevenueCat.cmake (made by build_revenuecat.sh).
+// Added to the application by fAddAndroidLibrary (ACMake AAndroid.cmake) through aandroid.gradle,
+// which the application's build.gradle applies with: apply from: 'aandroid.gradle'
+// The RevenueCat .aar itself is in libs/ and is picked up by the application's fileTree(dir: 'libs').
+
+dependencies {
+@A_ARevenueCat_ANDROID_GRADLE_DEPENDENCIES@}

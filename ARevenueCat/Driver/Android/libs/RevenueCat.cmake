@@ -1,0 +1,1 @@
+../../../../../../../Tools/RevenueCat/Build/Android/RevenueCat.cmake
